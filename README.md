@@ -72,11 +72,26 @@ make
 cmake -S vita -B build && cmake --build build
 ```
 
-## Sumber dan hak cipta
+## Kredit dan sumber data
 
-- Teks, terjemahan, transliterasi, catatan kaki: Kementerian Agama RI, lewat [haidarhafiz21/alquran-terjemahan](https://github.com/haidarhafiz21/alquran-terjemahan)
-- Huruf LPMQ Isep Misbah © Lajnah Pentashihan Mushaf Al-Qur'an; Inter (SIL OFL)
-- Pembanding tajwid: [cpfair/quran-tajweed](https://github.com/cpfair/quran-tajweed) (CC BY 4.0)
-- Murotal: everyayah.com; pemutar MP3: [minimp3](https://github.com/lieff/minimp3) (CC0); grafis Vita: libvita2d
+Terima kasih kepada semua pihak yang karyanya dipakai di sini.
 
-Aplikasi ini bukan produk resmi Kementerian Agama dan **belum ditashih** LPMQ. Sebagian spasi yang salah ketik di sumber dirapikan tanpa mengubah huruf atau harakat; daftarnya ada di `tools/source.py`. Untuk belajar tajwid, talaqqi dengan guru tetap yang utama.
+| Bagian | Sumber |
+|---|---|
+| Teks Arab, terjemahan, transliterasi, catatan kaki | Kementerian Agama RI, *Al-Qur'an dan Terjemahannya*, Edisi Penyempurnaan 2019 ([quran.kemenag.go.id](https://quran.kemenag.go.id)) |
+| Dataset JSON | [haidarhafiz21/alquran-terjemahan](https://github.com/haidarhafiz21/alquran-terjemahan) |
+| Murotal | Syekh Mahmud Khalil Al-Husary, rekaman per ayat dari [EveryAyah.com](https://everyayah.com) |
+| Huruf Arab | LPMQ Isep Misbah, © Lajnah Pentashihan Mushaf Al-Qur'an, Kementerian Agama RI |
+| Huruf Latin | [Inter](https://github.com/rsms/inter) oleh Rasmus Andersson (SIL OFL 1.1) |
+| Data pembanding tajwid | [cpfair/quran-tajweed](https://github.com/cpfair/quran-tajweed) (CC BY 4.0) |
+| Pemutar MP3 | [minimp3](https://github.com/lieff/minimp3) oleh lieff (CC0) |
+| Grafis PS Vita | [libvita2d](https://github.com/xerpi/libvita2d) oleh xerpi |
+| SDK | [pspdev](https://github.com/pspdev) dan [VitaSDK](https://vitasdk.org) |
+
+Audio diambil apa adanya dari EveryAyah.com, lalu digabung per surah tanpa diubah atau dikompresi ulang. Hak atas teks, terjemahan, huruf, dan rekaman tetap pada pemiliknya masing-masing. Bila Anda pemilik hak dan berkeberatan, silakan buka [issue](https://github.com/deavega/tilawah/issues).
+
+## Catatan
+
+- Aplikasi ini **bukan produk resmi** Kementerian Agama dan **belum ditashih** LPMQ.
+- Sebagian spasi yang salah ketik di sumber dirapikan tanpa mengubah huruf atau harakat; daftarnya ada di `tools/source.py`.
+- Tajwid dihitung otomatis dan materinya ditulis sebagai ringkasan. Untuk belajar tajwid, talaqqi dengan guru tetap yang utama.
