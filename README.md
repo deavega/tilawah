@@ -14,20 +14,30 @@ Pembaca Al-Qur'an luring untuk **PSP Go** dan **PS Vita**, dengan terjemahan Kem
 - Posisi baca tersimpan otomatis, penanda, 4 tema, 3 ukuran huruf
 - Murotal Syekh Mahmud Khalil Al-Husary per ayat, dengan pengulangan untuk hafalan
 
+## Unduh
+
+Ambil dari halaman [Releases](https://github.com/deavega/tilawah/releases/latest), tidak perlu git.
+
+| Berkas | Untuk | Ukuran |
+|---|---|---|
+| [Tilawah-PSP-Go.zip](https://github.com/deavega/tilawah/releases/latest/download/Tilawah-PSP-Go.zip) | PSP Go | 4 MB |
+| [Tilawah.vpk](https://github.com/deavega/tilawah/releases/latest/download/Tilawah.vpk) | PS Vita | 5 MB |
+| [murotal-juz30.zip](https://github.com/deavega/tilawah/releases/latest/download/murotal-juz30.zip) | suara Al-Fatihah + Juz 30 | 42 MB |
+| [murotal-30juz.zip](https://github.com/deavega/tilawah/releases/latest/download/murotal-30juz.zip) | suara lengkap 114 surah | 1,2 GB |
+
+Pilih satu aplikasi sesuai perangkat. Murotal opsional; pilih salah satu, isinya sama untuk PSP dan Vita.
+
 ## Pasang
 
 ### PSP Go (custom firmware)
-Ekstrak `rilis/Tilawah-PSP-Go.zip`, salin folder `Tilawah` ke `PSP/GAME/`.
+1. Ekstrak `Tilawah-PSP-Go.zip`, salin folder `Tilawah` ke `PSP/GAME/`.
+2. Untuk suara: ekstrak zip murotal, salin folder `murotal` ke `PSP/GAME/Tilawah/`.
 
 ### PS Vita (HENkaku/Ensō atau h-encore)
-Salin `rilis/Tilawah.vpk` ke Vita, lalu pasang lewat VitaShell.
+1. Salin `Tilawah.vpk` ke Vita, pasang lewat VitaShell.
+2. Untuk suara: ekstrak zip murotal, salin folder `murotal` ke `ux0:data/Tilawah/`.
 
-### Murotal
-```bash
-python3 unduh_murotal.py          # Al-Fatihah + Juz 30
-python3 unduh_murotal.py semua    # 30 juz
-```
-Salin folder `murotal` yang dihasilkan ke `PSP/GAME/Tilawah/` (PSP) atau `ux0:data/Tilawah/` (Vita).
+`unduh_murotal.py` disediakan bagi yang ingin membuat berkas murotal sendiri dari everyayah.com.
 
 ## Tombol saat membaca
 
