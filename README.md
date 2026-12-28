@@ -31,11 +31,40 @@ Pilih satu aplikasi sesuai perangkat. Murotal opsional; pilih salah satu, isinya
 
 ### PSP Go (custom firmware)
 1. Ekstrak `Tilawah-PSP-Go.zip`, salin folder `Tilawah` ke `PSP/GAME/`.
-2. Untuk suara: ekstrak zip murotal, salin folder `murotal` ke `PSP/GAME/Tilawah/`.
+2. Untuk suara: ekstrak zip murotal, salin folder `murotal` ke dalam folder `Tilawah` tadi.
+
+```text
+PSP Go (memori internal atau M2)
+└── PSP/
+    └── GAME/
+        └── Tilawah/
+            ├── EBOOT.PBP
+            ├── quran.dat
+            ├── BACA_DULU.txt
+            ├── save.dat          (dibuat otomatis: posisi baca, penanda)
+            └── murotal/          (opsional)
+                ├── 001.mur
+                ├── ...
+                └── 114.mur
+```
 
 ### PS Vita (HENkaku/Ensō atau h-encore)
-1. Salin `Tilawah.vpk` ke Vita, pasang lewat VitaShell.
-2. Untuk suara: ekstrak zip murotal, salin folder `murotal` ke `ux0:data/Tilawah/`.
+1. Salin `Tilawah.vpk` ke Vita, pasang lewat VitaShell. Setelah terpasang, berkas `.vpk` boleh dihapus.
+2. Untuk suara: ekstrak zip murotal, salin folder `murotal` ke `ux0:data/Tilawah/`. Folder ini dibuat otomatis saat aplikasi pertama kali dibuka.
+
+```text
+ux0:
+├── Tilawah.vpk                   (hanya untuk memasang)
+└── data/
+    └── Tilawah/
+        ├── save.dat              (dibuat otomatis: posisi baca, penanda)
+        └── murotal/              (opsional)
+            ├── 001.mur
+            ├── ...
+            └── 114.mur
+```
+
+Pastikan tidak bertumpuk menjadi `murotal/murotal/001.mur`. Dengan paket Juz 30, isi foldernya hanya `001.mur` dan `078.mur` sampai `114.mur`.
 
 `unduh_murotal.py` disediakan bagi yang ingin membuat berkas murotal sendiri dari everyayah.com.
 
