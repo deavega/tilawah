@@ -1,6 +1,6 @@
 # Tilawah
 
-Pembaca Al-Qur'an luring untuk **PSP Go** dan **PS Vita**, dengan terjemahan Kemenag, warna dan penjelasan tajwid, pencarian, penanda, dan murotal.
+Pembaca Al-Qur'an luring untuk **PSP** (semua model, termasuk PSP Go) dan **PS Vita**, dengan terjemahan Kemenag, warna dan penjelasan tajwid, pencarian, penanda, dan murotal.
 
 ![Tampilan](docs/tampilan.png)
 
@@ -20,7 +20,7 @@ Ambil dari halaman [Releases](https://github.com/deavega/tilawah/releases/latest
 
 | Berkas | Untuk | Ukuran |
 |---|---|---|
-| [Tilawah-PSP-Go.zip](https://github.com/deavega/tilawah/releases/latest/download/Tilawah-PSP-Go.zip) | PSP Go | 4 MB |
+| [Tilawah-PSP-Go.zip](https://github.com/deavega/tilawah/releases/latest/download/Tilawah-PSP-Go.zip) | PSP semua model: 1000, 2000, 3000, Street (E1000), Go | 4 MB |
 | [Tilawah.vpk](https://github.com/deavega/tilawah/releases/latest/download/Tilawah.vpk) | PS Vita | 5 MB |
 | [murotal-juz30.zip](https://github.com/deavega/tilawah/releases/latest/download/murotal-juz30.zip) | suara Al-Fatihah + Juz 30 | 42 MB |
 | [murotal-30juz.zip](https://github.com/deavega/tilawah/releases/latest/download/murotal-30juz.zip) | suara lengkap 114 surah | 1,2 GB |
@@ -29,12 +29,12 @@ Pilih satu aplikasi sesuai perangkat. Murotal opsional; pilih salah satu, isinya
 
 ## Pasang
 
-### PSP Go (custom firmware)
-1. Ekstrak `Tilawah-PSP-Go.zip`, salin folder `Tilawah` ke `PSP/GAME/`.
+### PSP semua model (custom firmware)
+1. Ekstrak `Tilawah-PSP-Go.zip`, salin folder `Tilawah` ke `PSP/GAME/` di Memory Stick (PSP Go: memori internal atau M2).
 2. Untuk suara: ekstrak zip murotal, salin folder `murotal` ke dalam folder `Tilawah` tadi.
 
 ```text
-PSP Go (memori internal atau M2)
+Memory Stick (PSP Go: memori internal atau M2)
 └── PSP/
     └── GAME/
         └── Tilawah/

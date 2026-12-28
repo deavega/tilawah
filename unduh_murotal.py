@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unduh murotal Al-Husary per ayat dari everyayah.com, lalu gabungkan per surah untuk Tilawah (PSP Go).
+"""Unduh murotal Al-Husary per ayat dari everyayah.com, lalu gabungkan per surah untuk Tilawah (PSP dan PS Vita).
 
   python3 unduh_murotal.py              Juz 30 (surah 78-114) + Al-Fatihah
   python3 unduh_murotal.py 36 67 18     surah tertentu
@@ -56,5 +56,5 @@ def main():
         print('[%d/%d] surah %d selesai (%.1f MB)' % (i, len(daftar), s, off[-1] / 1e6), flush=True)
     print('\nTotal %.0f MB di: %s' % (total / 1e6, HASIL))
     if gagal: print('Belum lengkap: surah', *gagal, '- jalankan lagi perintah yang sama.')
-    else: print('Salin folder "murotal" ke PSP/GAME/Tilawah/ di PSP Go. Folder unduhan_murotal boleh dihapus.')
+    else: print('Salin folder "murotal" ke PSP/GAME/Tilawah/ di PSP, atau ux0:data/Tilawah/ di PS Vita. Folder unduhan_murotal boleh dihapus.')
 if __name__ == '__main__': main()
