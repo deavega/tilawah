@@ -1,0 +1,10 @@
+*.o
+*.elf
+*.prx
+PARAM.SFO
+/EBOOT.PBP
+/host
+__pycache__/
+/build/
+unduhan_murotal/
+.DS_Store
