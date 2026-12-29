@@ -4,7 +4,7 @@ Pembaca Al-Qur'an luring untuk **PSP** (semua model, termasuk PSP Go) dan **PS V
 
 ![Tampilan](docs/tampilan.png)
 
-Versi Nintendo DS (uji coba) ada di repositori terpisah: [deavega/tilawah-ds](https://github.com/deavega/tilawah-ds).
+Versi Nintendo DS ada di repositori terpisah: [deavega/tilawah-ds](https://github.com/deavega/tilawah-ds).
 
 ## Fitur
 
