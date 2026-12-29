@@ -26,7 +26,7 @@ Ambil dari halaman [Releases](https://github.com/deavega/tilawah/releases/latest
 |---|---|---|
 | [Tilawah-PSP-Go.zip](https://github.com/deavega/tilawah/releases/latest/download/Tilawah-PSP-Go.zip) | PSP semua model: 1000, 2000, 3000, Street (E1000), Go | 4 MB |
 | [Tilawah.vpk](https://github.com/deavega/tilawah/releases/latest/download/Tilawah.vpk) | PS Vita | 5 MB |
-| [Tilawah-DS.zip](https://github.com/deavega/tilawah/raw/main/rilis/Tilawah-DS.zip) | Nintendo DS, DS Lite, DSi, DSi XL (flashcart); **uji coba**, belum dicoba di konsol asli | 5 MB |
+| [Tilawah-DS.zip](https://github.com/deavega/tilawah/raw/main/rilis/Tilawah-DS.zip) | Nintendo DS, DS Lite, DSi, DSi XL (flashcart); **uji coba**, belum dicoba di konsol asli | 4 MB |
 | [murotal-juz30.zip](https://github.com/deavega/tilawah/releases/latest/download/murotal-juz30.zip) | suara Al-Fatihah + Juz 30 | 42 MB |
 | [murotal-30juz.zip](https://github.com/deavega/tilawah/releases/latest/download/murotal-30juz.zip) | suara lengkap 114 surah | 1,2 GB |
 
