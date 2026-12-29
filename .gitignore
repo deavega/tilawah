@@ -8,3 +8,5 @@ __pycache__/
 /build/
 unduhan_murotal/
 .DS_Store
+/nds/build/
+*.nds
