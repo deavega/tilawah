@@ -1,12 +1,10 @@
 # Tilawah
 
-Pembaca Al-Qur'an luring untuk **PSP** (semua model, termasuk PSP Go), **PS Vita**, dan **Nintendo DS**, dengan terjemahan Kemenag, warna dan penjelasan tajwid, pencarian, penanda, dan murotal.
+Pembaca Al-Qur'an luring untuk **PSP** (semua model, termasuk PSP Go) dan **PS Vita**, dengan terjemahan Kemenag, warna dan penjelasan tajwid, pencarian, penanda, dan murotal.
 
 ![Tampilan](docs/tampilan.png)
 
-Versi Nintendo DS: mushaf di layar atas, terjemahan di layar sentuh.
-
-![Tampilan Nintendo DS](docs/tampilan-ds.png)
+Versi Nintendo DS (uji coba) ada di repositori terpisah: [deavega/tilawah-ds](https://github.com/deavega/tilawah-ds).
 
 ## Fitur
 
@@ -26,7 +24,6 @@ Ambil dari halaman [Releases](https://github.com/deavega/tilawah/releases/latest
 |---|---|---|
 | [Tilawah-PSP-Go.zip](https://github.com/deavega/tilawah/releases/latest/download/Tilawah-PSP-Go.zip) | PSP semua model: 1000, 2000, 3000, Street (E1000), Go | 4 MB |
 | [Tilawah.vpk](https://github.com/deavega/tilawah/releases/latest/download/Tilawah.vpk) | PS Vita | 5 MB |
-| [Tilawah-DS.zip](https://github.com/deavega/tilawah/raw/main/rilis/Tilawah-DS.zip) | Nintendo DS, DS Lite, DSi, DSi XL (flashcart); **uji coba**, belum dicoba di konsol asli | 4 MB |
 | [murotal-juz30.zip](https://github.com/deavega/tilawah/releases/latest/download/murotal-juz30.zip) | suara Al-Fatihah + Juz 30 | 42 MB |
 | [murotal-30juz.zip](https://github.com/deavega/tilawah/releases/latest/download/murotal-30juz.zip) | suara lengkap 114 surah | 1,2 GB |
 
@@ -69,23 +66,6 @@ ux0:
             └── 114.mur
 ```
 
-### Nintendo DS, DS Lite, DSi, DSi XL (flashcart)
-1. Ekstrak `Tilawah-DS.zip`, salin folder `Tilawah` ke akar kartu SD flashcart, lalu buka `Tilawah.nds` dari menu flashcart.
-2. Untuk suara: ekstrak zip murotal, salin folder `murotal` ke dalam folder `Tilawah` tadi.
-
-```text
-Kartu SD flashcart
-└── Tilawah/
-    ├── Tilawah.nds
-    ├── BACA_DULU.txt
-    ├── LISENSI-Helix.txt
-    ├── save.dat                  (dibuat otomatis: posisi baca, penanda)
-    └── murotal/                  (opsional)
-        ├── 001.mur
-        ├── ...
-        └── 114.mur
-```
-
 Pastikan tidak bertumpuk menjadi `murotal/murotal/001.mur`. Dengan paket Juz 30, isi foldernya hanya `001.mur` dan `078.mur` sampai `114.mur`.
 
 `unduh_murotal.py` disediakan bagi yang ingin membuat berkas murotal sendiri dari everyayah.com.
@@ -105,16 +85,13 @@ Pastikan tidak bertumpuk menjadi `murotal/murotal/001.mur`. Dengan paket Juz 30,
 | START | pengaturan |
 | O | kembali / hentikan murotal |
 
-Di Nintendo DS: A = menu, B = kembali, X = tajwid, Y = penanda; tombol lain sama, dan layar bawah bisa disentuh.
-
 Di Vita juga bisa disentuh: geser untuk menggulir, ketuk ayat untuk memilih, ketuk lagi untuk tajwid, tahan untuk menu, ketuk judul atas untuk menampilkan tombol.
 
 ## Susunan kode
 
 - `src/app.c`: inti aplikasi PSP dan Vita
 - `src/main.c`: platform PSP; `vita/main.c`: platform Vita; `src/host.c`: simulator desktop
-- `nds/`: versi Nintendo DS (`app.c` aplikasi, `main.c` platform, `gambar.c` perender, `host.c` simulator)
-- `tools/build.py`: membuat `quran.dat` (`SCALE=2` untuk Vita, `DS=1` untuk Nintendo DS); `tools/tajwid.py`: mesin tajwid; `tools/verify_tajwid.py`: uji silang; `tools/source.py`: daftar koreksi spasi
+- `tools/build.py`: membuat `quran.dat` (`SCALE=2` untuk Vita); `tools/tajwid.py`: mesin tajwid; `tools/verify_tajwid.py`: uji silang; `tools/source.py`: daftar koreksi spasi
 
 ## Bangun sendiri
 
@@ -124,9 +101,6 @@ make
 
 # PS Vita, dengan VitaSDK dan libvita2d
 cmake -S vita -B build && cmake --build build
-
-# Nintendo DS, dengan BlocksDS
-make -C nds
 ```
 
 ## Kredit dan sumber data
@@ -141,10 +115,9 @@ Terima kasih kepada semua pihak yang karyanya dipakai di sini.
 | Huruf Arab | LPMQ Isep Misbah, © Lajnah Pentashihan Mushaf Al-Qur'an, Kementerian Agama RI |
 | Huruf Latin | [Inter](https://github.com/rsms/inter) oleh Rasmus Andersson (SIL OFL 1.1) |
 | Data pembanding tajwid | [cpfair/quran-tajweed](https://github.com/cpfair/quran-tajweed) (CC BY 4.0) |
-| Pemutar MP3 (PSP, Vita) | [minimp3](https://github.com/lieff/minimp3) oleh lieff (CC0) |
-| Pemutar MP3 (DS) | Helix MP3 Decoder, RealNetworks ([RPSL](nds/helix/RPSL.txt)), lewat [ultraembedded/libhelix-mp3](https://github.com/ultraembedded/libhelix-mp3) |
+| Pemutar MP3 | [minimp3](https://github.com/lieff/minimp3) oleh lieff (CC0) |
 | Grafis PS Vita | [libvita2d](https://github.com/xerpi/libvita2d) oleh xerpi |
-| SDK | [pspdev](https://github.com/pspdev), [VitaSDK](https://vitasdk.org), dan [BlocksDS](https://github.com/blocksds/sdk) |
+| SDK | [pspdev](https://github.com/pspdev) dan [VitaSDK](https://vitasdk.org) |
 
 Audio diambil apa adanya dari EveryAyah.com, lalu digabung per surah tanpa diubah atau dikompresi ulang. Hak atas teks, terjemahan, huruf, dan rekaman tetap pada pemiliknya masing-masing. Bila Anda pemilik hak dan berkeberatan, silakan buka [issue](https://github.com/deavega/tilawah/issues).
 
