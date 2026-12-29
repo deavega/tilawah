@@ -50,6 +50,8 @@ Memory Stick (PSP Go: memori internal atau M2)
                 └── 114.mur
 ```
 
+**Kalau PSP mati atau macet di layar logo PSP** saat Tilawah dibuka, coba nonaktifkan plugin untuk game, terutama CWCheat: buka Recovery Menu → Plugins, atau ubah angka `1` menjadi `0` di ujung barisnya di `seplugins/game.txt`. Setelah itu mulai ulang PSP. Pernah terjadi di PSP Go, dan Tilawah jalan lagi setelah CWCheat dimatikan.
+
 ### PS Vita (HENkaku/Ensō atau h-encore)
 1. Salin `Tilawah.vpk` ke Vita, pasang lewat VitaShell. Setelah terpasang, berkas `.vpk` boleh dihapus.
 2. Untuk suara: ekstrak zip murotal, salin folder `murotal` ke `ux0:data/Tilawah/`. Folder ini dibuat otomatis saat aplikasi pertama kali dibuka.
