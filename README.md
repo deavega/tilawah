@@ -24,8 +24,8 @@ Ambil dari halaman [Releases](https://github.com/deavega/tilawah/releases/latest
 |---|---|---|
 | [Tilawah-PSP-Go.zip](https://github.com/deavega/tilawah/releases/latest/download/Tilawah-PSP-Go.zip) | PSP semua model: 1000, 2000, 3000, Street (E1000), Go | 4 MB |
 | [Tilawah.vpk](https://github.com/deavega/tilawah/releases/latest/download/Tilawah.vpk) | PS Vita | 5 MB |
-| [murotal-juz30.zip](https://github.com/deavega/tilawah/releases/latest/download/murotal-juz30.zip) | suara Al-Fatihah + Juz 30 | 42 MB |
-| [murotal-30juz.zip](https://github.com/deavega/tilawah/releases/latest/download/murotal-30juz.zip) | suara lengkap 114 surah | 1,2 GB |
+| [murotal-juz30.zip](https://github.com/deavega/tilawah/releases/download/v1.2/murotal-juz30.zip) | suara Al-Fatihah + Juz 30 | 42 MB |
+| [murotal-30juz.zip](https://github.com/deavega/tilawah/releases/download/v1.2/murotal-30juz.zip) | suara lengkap 114 surah | 1,2 GB |
 
 Pilih satu aplikasi sesuai perangkat. Murotal opsional; pilih salah satu, isinya sama untuk PSP, Vita, dan DS.
 
@@ -74,7 +74,7 @@ Pastikan tidak bertumpuk menjadi `murotal/murotal/001.mur`. Dengan paket Juz 30,
 
 | Tombol | Fungsi |
 |---|---|
-| R / L | halaman berikut / sebelumnya |
+| R / L | halaman berikut / sebelumnya; baris terbawah selalu utuh dan ikut terbawa ke halaman berikutnya |
 | Atas / Bawah | pindah ayat |
 | Kiri / Kanan | pindah surah |
 | Analog | gulir bebas |

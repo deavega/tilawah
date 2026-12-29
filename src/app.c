@@ -173,7 +173,7 @@ static void say(const char *s) { snprintf(toast, sizeof toast, "%s", s); toast_t
 
 /* ================= pembaca ================= */
 static struct { int on, paused, s, k, r, hold, away; } pl; static const u8 REPN[5] = {1, 2, 3, 5, 0};   /* murotal; 0 = terus */
-static struct { int s, cur, total, track, moved; float sc, tg; int y[290]; int menu, msel, jump, jv, hint; } R;
+static struct { int s, cur, total, track, moved; float sc, tg; int y[290]; int menu, msel, jump, jv, hint, mk, mt; } R;      /* mk: baris lanjutan sesudah ganti halaman, mt: sisa waktu penandanya */
 static char q_fold[8][24]; static int q_n;             /* istilah untuk sorotan */
 #define HDR 24
 #define MX 20
@@ -251,7 +251,7 @@ static void focus(int i, int snap) {
     R.cur = i; int k = LOC(i);
     R.tg = clampf(k ? R.y[k] - 4 : 0, 0, maxsc()); if (snap) R.sc = R.tg; setlast();
 }
-static void load_surah(int s, int aya, int snap) { R.s = s; layout(); focus(SU[s].first + aya, snap); fade = 8; }
+static void load_surah(int s, int aya, int snap) { R.s = s; layout(); focus(SU[s].first + aya, snap); fade = 8; R.mt = 0; }
 static void open_reader(int i, int track, int hl) {
     R.track = track; R.moved = 0; R.menu = R.jump = 0; R.hint = 300; in_reader_hl = hl;
     push(READER); load_surah(AY[i].sura - 1, LOC(i) * 0 + i - SU[AY[i].sura - 1].first, 1);
@@ -282,8 +282,9 @@ static void follow(void) {                             /* pilih ayat yang berada
     if (SU[R.s].first + k != R.cur) { R.cur = SU[R.s].first + k; moved(); }
 }
 
-/* L/R = balik halaman seperti buku: halaman baru mulai di baris utuh pertama yang belum terbaca */
+/* L/R = balik halaman; baris terakhir yang sudah terbaca ikut terbawa supaya bacaan tidak terputus */
 static void page(int d) {
+    R.mt = 0;
     int n = SU[R.s].n, f0 = SU[R.s].first, vh = SH - HDR - (pl.on || (R.hint > 0 && d > 0) ? 22 : 0), top = (int)R.tg, t = -1;
     nrw = 0; rec = 1; { int h = surah_head(0, 0); rows(0, 1, 78); if (h > 78) rows(78, 1, h - 78); }
     for (int k = 0; k < n; k++) if (R.y[k + 1] > top - vh - 200 && R.y[k] < top + 2 * vh) aya_block(f0 + k, R.y[k], 0);
@@ -291,15 +292,20 @@ static void page(int d) {
     if (d > 0) {
         for (int i = 0; i < nrw && t < 0; i++) if (rw[i].b > top + vh && rw[i].a > top + 12) t = rw[i].a;
         if (t < 0) { if (R.s < 113) load_surah(R.s + 1, 0, 1); else { say("Akhir Al-Qur" CH_APOS "an"); return; } moved(); return; }
+        int l = t, near = -1; for (int i = 0; i < nrw; i++) { int a = rw[i].a; if (a >= l || a <= top + 12) continue; if (l - a <= 56 && a < t) t = a; if (a > near) near = a; }      /* satu baris Arab atau dua baris terjemahan */
+        if (t == l && near >= 0 && l - near <= vh * 45 / 100) t = near; if (t < l) R.mk = l, R.mt = 150;
     } else {
         if (top <= 4) {                                /* halaman terakhir surah sebelumnya */
             if (!R.s) return; load_surah(R.s - 1, 0, 1); R.tg = R.total; R.hint = 0; page(-1); R.sc = R.tg; return;
         }
-        for (int i = 0; i < nrw && t < 0; i++) if (rw[i].a >= top + 20 - vh) t = rw[i].a;
+        int rb = top + 20; for (int i = 0; i < nrw; i++) if (rw[i].a >= top - 2) { rb = minv(rw[i].b, top + vh * 45 / 100); break; }      /* baris teratas tetap tampak di bawah */
+        for (int i = 0; i < nrw && t < 0; i++) if (rw[i].a >= rb - vh) t = rw[i].a;
         if (t < 0 || t >= top) t = maxv(0, top - vh);
     }
     int pad = 1; for (int i = 0; i < nrw; i++) if (rw[i].a == t && rw[i].b - t > 40) pad = 10;     /* ruang untuk tanda waqaf */
-    R.tg = maxv(0, t - pad); int k = 0; while (k + 1 < n && R.y[k + 1] <= R.tg + 12) k++;
+    int nt = maxv(0, t - pad), e = 0; vh = SH - HDR - (pl.on ? 22 : 0); for (int i = 0; i < nrw; i++) if (rw[i].b <= nt + vh && rw[i].b > e) e = rw[i].b;
+    if (e) { e = maxv(0, e + 3 - vh); if (e < nt && nt - e < vh * 45 / 100 && (d < 0 || (e > top + 24 && (!R.mt || R.mk - e <= vh * 7 / 10)))) nt = e; }      /* tepi bawah jatuh di akhir baris utuh */
+    R.tg = nt; int k = 0; while (k + 1 < n && R.y[k + 1] <= R.tg + 12) k++;
     R.cur = f0 + k; moved();
 }
 
@@ -670,7 +676,7 @@ static const char ABT[] =
  "#Murotal\nSyekh Mahmud Khalil Al-Husary, rekaman per ayat dari everyayah.com. Pemutar MP3: minimp3 (CC0).\n"
  "#Tajwid\nDihitung otomatis dari harakat Mushaf Standar Indonesia, lalu dibandingkan dengan data cpfair/quran-tajweed (CC BY 4.0). Pakailah sebagai alat bantu; talaqqi dengan guru tetap yang utama.\n"
  "#Catatan\nAplikasi ini bukan produk resmi Kementerian Agama dan belum melalui tashih LPMQ. Beberapa spasi yang salah ketik di sumber dirapikan tanpa mengubah huruf atau harakat.";
-static void draw_about(void) { gfx_clip(0, LTOP, SW, LVH); body(ABT, LTOP + 6 - (int)ab_sc, 1); gfx_clip(0, 0, 0, 0); bar(LTOP + 4, LVH - 8, ab_sc, ab_h); header("Tentang & sumber", "Tilawah 1.2"); HINTS({IC_UD, "Gulir"}, {IC_BO, "Kembali"}); }
+static void draw_about(void) { gfx_clip(0, LTOP, SW, LVH); body(ABT, LTOP + 6 - (int)ab_sc, 1); gfx_clip(0, 0, 0, 0); bar(LTOP + 4, LVH - 8, ab_sc, ab_h); header("Tentang & sumber", "Tilawah 1.3"); HINTS({IC_UD, "Gulir"}, {IC_BO, "Kembali"}); }
 /* ---- layar baca ---- */
 static const char *MN[7] = {"Tajwid ayat ini", "Putar murotal dari sini", "Ulang tiap ayat", "Simpan penanda", "Lompat ke ayat", "Pengaturan tampilan", "Cari"};
 static void repname(char *b) { if (REPN[sv.rep]) sprintf(b, "%d" CH_TIMES, REPN[sv.rep]); else strcpy(b, "terus"); }
@@ -678,6 +684,7 @@ static void draw_reader(void) {
     const Sura *s = &SU[R.s]; char b[64]; int o = HDR - (int)R.sc; gfx_clip(0, HDR, SW, SH - HDR);
     if (o + R.y[0] > HDR - 10) surah_head(o, 1);
     for (int k = 0; k < s->n; k++) { if (R.y[k + 1] + o < HDR - 20) continue; if (R.y[k] + o > SH + 12) break; aya_block(s->first + k, R.y[k] + o, 1); }
+    if (R.mt > 0) { int y = R.mk + o, a = minv(200, R.mt * 7); gfx_rect(0, y, 9, 2, ALPHA(P->gold, a)); gfx_rect(SW - 9, y, 9, 2, ALPHA(P->gold, a)); }
     bar(HDR + 4, SH - HDR - 8, R.sc, R.total + 24); gfx_clip(0, 0, 0, 0);
     gfx_rect(0, 0, SW, HDR, P->bg); gfx_rect(0, HDR - 1, SW, 1, P->line);
     int x = txt(F13B, MX, 16, S_(s->name), P->acc); snprintf(b, sizeof b, "%d / %d", AY[R.cur].no, s->n); txt(F13, x + 10, 16, b, P->mute);
@@ -723,7 +730,7 @@ static void upd_reader(void) {
         if (down & K_O) R.jump = 0; if (down & K_X) { R.jump = 0; focus(SU[R.s].first + R.jv - 1, 1); moved(); fade = 8; }
         return;
     }
-    if (R.hint > 0 && !--R.hint) dirty = 1;
+    if (R.hint > 0 && !--R.hint) dirty = 1; if (R.mt > 0) { R.mt--; if (R.mt < 30) dirty = 1; }
     if (rep & (K_UP | K_DOWN)) { int c0 = R.cur, s0 = R.s; step(rep & K_DOWN ? 1 : -1); dirty = 1; if (pl.on && R.s == s0) { if (R.cur == c0) pl.hold = 1; else if (!pl.paused) pl_play(LOC(R.cur)); } }
     if (rep & (K_L | K_R)) page(rep & K_R ? 1 : -1), pl.hold = 1, dirty = 1;
     if (down & K_RIGHT && R.s < 113) load_surah(R.s + 1, 0, 1), moved(); if (down & K_LEFT && R.s) load_surah(R.s - 1, 0, 1), moved();
