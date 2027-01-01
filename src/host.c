@@ -23,7 +23,7 @@ void plat_save(const void *p, int n) { FILE *f = fopen(svp, "wb"); fwrite(p, 1, 
 int plat_load(void *p, int n) { FILE *f = fopen(svp, "rb"); if (!f) return 0; n = fread(p, 1, n, f); fclose(f); return n; }
 /* tiruan pemutar: 8000 byte per detik, seperti MP3 64 kbps */
 static u32 ao[300]; static double ap; static int ak = -1, apz;
-int aud_open(int s, int n) { char b[300]; snprintf(b, 300, "%s/%03d.mur", getenv("MUR") ? getenv("MUR") : "/tmp", s + 1); FILE *f = fopen(b, "rb"); if (!f) return 0; u32 h[2]; int ok = fread(h, 4, 2, f) == 2 && h[1] == (u32)n && fread(ao, 4, n + 2, f) == (size_t)n + 2; fclose(f); return ok; }
+int aud_open(int s, int n) { char b[300]; if (s < 0) strcpy(b, "contoh.mur"); else snprintf(b, 300, "%s/%03d.mur", getenv("MUR") ? getenv("MUR") : "/tmp", s + 1); FILE *f = fopen(b, "rb"); if (!f) return 0; u32 h[2]; int ok = fread(h, 4, 2, f) == 2 && h[1] == (u32)n && fread(ao, 4, n + 2, f) == (size_t)n + 2; fclose(f); return ok; }
 void aud_play(int k) { ak = k; ap = 0; } void aud_pause(int p) { apz = p; } void aud_stop(void) { ak = -1; }
 int aud_busy(void) { if (ak < 0) return 0; if (!apz) ap += 8000 / 60.; return ap < ao[ak + 1] - ao[ak]; }
 int aud_pm(void) { u32 z = ao[ak + 1] - ao[ak]; return z ? (int)(ap * 1000 / z) : 1000; }
@@ -31,7 +31,7 @@ static void shot(const char *d, const char *n) { char b[300]; snprintf(b, 300, "
 int main(int c, char **v) {
     FILE *f = fopen(v[1], "rb"); fseek(f, 0, 2); long n = ftell(f); rewind(f); u8 *d = aligned_alloc(64, (n + 63) & ~63); if (fread(d, 1, n, f) != (size_t)n) return 1; fclose(f); svp = v[2];
     if (!app_init(d, n)) return puts("data rusak"), 1;
-    char w[64]; const char *K = "udlrxostLRPE"; int ay = 0;
+    char w[64]; const char *K = "udlrxostLRPEN"; int ay = 0;
     while (scanf("%63s", w) == 1) {
         if (*w == '@') { app_draw(); nspr = npx = 0; app_draw(); shot(v[3], w + 1); printf("%s sprite=%ld piksel=%ldK\n", w + 1, nspr, npx / 1000); continue; }
         if (*w == '.') { int k = atoi(w + 1); while (k--) if (app_update(0, 0, ay)) app_draw(); continue; }

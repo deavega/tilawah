@@ -6,7 +6,7 @@ project(Tilawah C)
 include("${VITASDK}/share/vita.cmake" REQUIRED)
 set(VITA_APP_NAME "Tilawah")
 set(VITA_TITLEID "TLWH00001")
-set(VITA_VERSION "01.31")
+set(VITA_VERSION "01.50")
 set(VITA_MKSFOEX_FLAGS "${VITA_MKSFOEX_FLAGS} -d PARENTAL_LEVEL=1")
 add_executable(Tilawah main.c ../src/app.c)
 target_include_directories(Tilawah PRIVATE ../src)
@@ -16,6 +16,7 @@ target_link_libraries(Tilawah vita2d SceDisplay_stub SceGxm_stub SceSysmodule_st
 vita_create_self(eboot.bin Tilawah)
 vita_create_vpk(Tilawah.vpk ${VITA_TITLEID} eboot.bin VERSION ${VITA_VERSION} NAME ${VITA_APP_NAME}
   FILE quran.dat quran.dat
+  FILE ../contoh.mur contoh.mur
   FILE sce_sys/icon0.png sce_sys/icon0.png
   FILE sce_sys/pic0.png sce_sys/pic0.png
   FILE sce_sys/livearea/contents/bg.png sce_sys/livearea/contents/bg.png

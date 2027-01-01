@@ -67,7 +67,7 @@ int plat_load(void *p, int n) { int r = rd("save.dat", p, n); return r == n ? r 
 #include "minimp3.h"
 static u32 aoff[300]; static int asur; static volatile int agen, abusy, apause, apm; static volatile u32 af, at;
 static mp3dec_t dec; static u8 __attribute__((aligned(64))) ibuf[16384 + 64]; static s16 pcm[MINIMP3_MAX_SAMPLES_PER_FRAME], __attribute__((aligned(64))) obuf[2][1152 * 2];
-static void apath(char *a, int s) { snprintf(a, 300, "%smurotal/%03d.mur", dir, s + 1); }
+static void apath(char *a, int s) { if (s < 0) snprintf(a, 300, "%scontoh.mur", dir); else snprintf(a, 300, "%smurotal/%03d.mur", dir, s + 1); }      /* -1: suara contoh tajwid */
 int aud_open(int s, int n) {
     char a[300]; u32 h[2]; apath(a, s); SceUID f = sceIoOpen(a, PSP_O_RDONLY, 0); if (f < 0) return 0;
     static u32 o[300]; int z = (n + 2) * 4, ok = sceIoRead(f, h, 8) == 8 && !memcmp(h, "MUR1", 4) && h[1] == (u32)n && sceIoRead(f, o, z) == z && sceIoLseek32(f, 0, PSP_SEEK_END) == (int)o[n + 1]; sceIoClose(f);
@@ -109,6 +109,28 @@ static int athread(SceSize z, void *p) {
     return 0;
 }
 
+/* ================= tombol not (♪) ================= */
+#include "notekey_prx.h"
+#include <pspsdk.h>
+#include <kubridge.h>
+int tlNote(int pakai);
+static int ada(void *f) { volatile u32 *w = f; return w[0] != 0x03E00008 || ((w[1] & 0xFC00003F) == 0xC && w[1] != 0x54C); }      /* fungsi lemah ini tersambung? */
+static int note_ok;
+/* Modul ditulis di sebelah EBOOT lalu dimuat. note.tmp ada selama pemuatan: bila PSP mati di tengahnya, modul dilewati pada pembukaan berikutnya. */
+static void note_init(void) {
+    char a[300], g[300]; SceIoStat st; snprintf(a, 300, "%snotekey.prx", dir); snprintf(g, 300, "%snote.tmp", dir);
+    if (sceIoGetstat(g, &st) >= 0) return;
+    static u8 b[sizeof notekey_prx + 1];
+    if (rd("notekey.prx", b, sizeof b) != sizeof notekey_prx || memcmp(b, notekey_prx, sizeof notekey_prx)) {
+        SceUID f = sceIoOpen(a, PSP_O_WRONLY | PSP_O_CREAT | PSP_O_TRUNC, 0777); if (f < 0) return;
+        int ok = sceIoWrite(f, notekey_prx, sizeof notekey_prx) == sizeof notekey_prx; sceIoClose(f); if (!ok) return;
+    }
+    SceUID f = sceIoOpen(g, PSP_O_WRONLY | PSP_O_CREAT | PSP_O_TRUNC, 0777); if (f < 0) return; sceIoClose(f);
+    int m = ada(kuKernelLoadModule) ? kuKernelLoadModule(a, 0, 0) : -1, r; if (m >= 0) m = sceKernelStartModule(m, 0, 0, &r, 0); else m = pspSdkLoadStartModule(a, PSP_MEMORY_PARTITION_KERNEL);
+    if (m >= 0 && ada(tlNote)) note_ok = tlNote(0) >= 0;
+    sceIoRemove(g);
+}
+
 static int exit_cb(int a, int b, void *c) { quit = 1; return 0; }
 static int cbth(SceSize a, void *b) { sceKernelRegisterExitCallback(sceKernelCreateCallback("exit", exit_cb, 0)); sceKernelSleepThreadCB(); return 0; }
 
@@ -142,12 +164,14 @@ int main(int argc, char **argv) {
     if (!app_init(d, n)) message("quran.dat tidak cocok. Salin ulang EBOOT.PBP dan quran.dat.");
     int at_ = sceKernelCreateThread("murotal", athread, 0x18, 0x10000, PSP_THREAD_ATTR_USER | PSP_THREAD_ATTR_VFPU, 0); if (at_ >= 0) sceKernelStartThread(at_, 0, 0);
     sceCtrlSetSamplingCycle(0); sceCtrlSetSamplingMode(PSP_CTRL_MODE_ANALOG);
+    note_init();
     static const u32 M[12] = {PSP_CTRL_UP, PSP_CTRL_DOWN, PSP_CTRL_LEFT, PSP_CTRL_RIGHT, PSP_CTRL_CROSS, PSP_CTRL_CIRCLE, PSP_CTRL_SQUARE, PSP_CTRL_TRIANGLE, PSP_CTRL_LTRIGGER, PSP_CTRL_RTRIGGER, PSP_CTRL_START, PSP_CTRL_SELECT};
 #ifdef BENCH
     extern void bench(void); bench(); bench_mp3();
 #endif
     while (!quit) {
         SceCtrlData c; sceCtrlPeekBufferPositive(&c, 1); u32 k = 0; for (int i = 0; i < 12; i++) if (c.Buttons & M[i]) k |= 1u << i;
+        if (note_ok && tlNote(app_note()) > 0) k |= K_NOTE;
         if (app_update(k, c.Lx - 128, c.Ly - 128)) { begin(); app_draw(); end(); } else sceDisplayWaitVblankStart();
     }
     app_flush(); sceGuTerm(); sceKernelExitGame(); return 0;

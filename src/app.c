@@ -1,6 +1,7 @@
 /* Tilawah - pembaca Al-Qur'an ringan untuk PSP Go. Inti aplikasi (bebas platform). */
 #include "gfx.h"
 #include "gen.h"
+#include "contoh.h"
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -625,24 +626,28 @@ static int body(const char *s, int y, int draw) {      /* baris '#' = subjudul *
     }
     return y;
 }
+static int ex_on;                                      /* suara contoh tajwid sedang diputar */
+static void ex_stop(void) { if (ex_on) { aud_stop(); ex_on = 0; dirty = 1; } }
+static int ex_ada(void) { const Guide *g = &GU[gd_id]; return g->nex && ADA_CTH(g->ex + gd_ex); }
+static void ex_play(void) { if (ex_on) { ex_stop(); return; } if (!ex_ada()) return; pl_stop(); if (!aud_open(-1, N_CONTOH)) { say("Salin contoh.mur ke folder Tilawah"); return; } aud_play(GU[gd_id].ex + gd_ex + 1); aud_pause(0); ex_on = 1; dirty = 1; }
 static int gdet(int y, int draw) {
     const Guide *g = &GU[gd_id]; int y0 = y; u32 c = g->rule == R_SYAMSIYAH ? P->mute : g->rule && TJ[g->rule][0] ? rcol(g->rule) : P->acc; char b[80];
     if (draw) { rrect(16, y + 10, tw(F13B, S_(g->brief)) + 20, 24, 8, ALPHA(c, DARK ? 50 : 32)); txt(F13B, 26, y + 26, S_(g->brief), c); }
     y += 40;
-    if (g->run != 0xffff) { int w = aw(0, g->run); if (draw) { if (w < SW - 130) { txt(F13, 24, y + 27, "Huruf", P->mute); } arun(0, g->run, SW - 28, y + 31, c); } y += 46; }
+    if (g->run != 0xffff) { int w = aw(0, g->run); if (draw) { if (w < SW - 130) { txt(F13, 24, y + 27, "Huruf", P->mute); } arun(0, g->run, SW - 28, y + 31, c); } y += 54; }
     if (g->nex) {
         const GEx *e = &GE[g->ex + gd_ex % g->nex]; const Aya *a = &AY[e->aya];
         if (draw) {
             rrect(16, y, SW - 38, 72, 10, P->card); int w = arange_w(1, a->tok + e->w0, a->tok + e->w1); arange(1, a->tok + e->w0, a->tok + e->w1, SW - 40 - maxv(0, (190 - w) / 2) * 0, y + 46, 0);
             snprintf(b, sizeof b, "Contoh %d dari %d", gd_ex % g->nex + 1, g->nex); txt(F11, 30, y + 19, b, P->mute); ref(b, sizeof b, e->aya); txt(F16, 30, y + 39, b, P->ink);
-            icon(IC_LR, 29, y + 48, P->acc); txt(F11, 47, y + 59, "ganti", P->mute); icon(IC_BX, 84, y + 48, P->acc); txt(F11, 102, y + 59, "buka ayatnya", P->mute);
+            icon(IC_LR, 29, y + 48, P->acc); txt(F11, 47, y + 59, "ganti", P->mute); if (!ex_ada()) { icon(IC_BX, 84, y + 48, P->acc); txt(F11, 102, y + 59, "buka ayatnya", P->mute); } else { icon(IC_BS, 84, y + 48, P->acc); txt(F11, 102, y + 59, ex_on ? "berhenti" : "dengar", ex_on ? P->acc : P->mute); icon(IC_BX, 152, y + 48, P->acc); txt(F11, 170, y + 59, "buka", P->mute); }
         }
         y += 80;
     }
     return body(S_(g->body), y, draw) + 16 - y0;
 }
-static void draw_gdet(void) { gfx_clip(0, LTOP, SW, LVH); gdet(LTOP - (int)gd_sc, 1); gfx_clip(0, 0, 0, 0); bar(LTOP + 4, LVH - 8, gd_sc, gd_h); header(S_(GU[gd_id].title), S_(GR[GU[gd_id].group])); HINTS({IC_UD, "Gulir"}, {IC_LR, "Contoh"}, {IC_BX, "Buka ayat"}, {-1, "Materi lain"}, {IC_BO, "Kembali"}); }
-static float gd_tg, ab_tg; static void open_g(int i, int p) { gd_id = i; gd_ex = 0; gd_sc = gd_tg = 0; gd_h = gdet(0, 0); if (p) push(GDET); else { fade = 8; dirty = 1; } l_guide.sel = i; }
+static void draw_gdet(void) { gfx_clip(0, LTOP, SW, LVH); gdet(LTOP - (int)gd_sc, 1); gfx_clip(0, 0, 0, 0); bar(LTOP + 4, LVH - 8, gd_sc, gd_h); header(S_(GU[gd_id].title), S_(GR[GU[gd_id].group])); if (ex_ada()) HINTS({IC_BS, "Dengar"}, {IC_LR, "Contoh"}, {IC_BX, "Buka ayat"}, {-1, "Materi lain"}, {IC_BO, "Kembali"}); else HINTS({IC_UD, "Gulir"}, {IC_LR, "Contoh"}, {IC_BX, "Buka ayat"}, {-1, "Materi lain"}, {IC_BO, "Kembali"}); }
+static float gd_tg, ab_tg; static void open_g(int i, int p) { ex_stop(); gd_id = i; gd_ex = 0; for (int k = 0; k < GU[i].nex; k++) if (ADA_CTH(GU[i].ex + k)) { gd_ex = k; break; } gd_sc = gd_tg = 0; gd_h = gdet(0, 0); if (p) push(GDET); else { fade = 8; dirty = 1; } l_guide.sel = i; }
 /* ---- pengaturan ---- */
 static const char *SN[8] = {"Tema", "Huruf Arab", "Huruf terjemahan", "Warna tajwid", "Terjemahan", "Transliterasi Latin", "Catatan kaki", "Tentang & sumber"};
 static const char *SZ[3] = {"Kecil", "Sedang", "Besar"};
@@ -676,7 +681,7 @@ static const char ABT[] =
  "#Murotal\nSyekh Mahmud Khalil Al-Husary, rekaman per ayat dari everyayah.com. Pemutar MP3: minimp3 (CC0).\n"
  "#Tajwid\nDihitung otomatis dari harakat Mushaf Standar Indonesia, lalu dibandingkan dengan data cpfair/quran-tajweed (CC BY 4.0). Pakailah sebagai alat bantu; talaqqi dengan guru tetap yang utama.\n"
  "#Catatan\nAplikasi ini bukan produk resmi Kementerian Agama dan belum melalui tashih LPMQ. Beberapa spasi yang salah ketik di sumber dirapikan tanpa mengubah huruf atau harakat.";
-static void draw_about(void) { gfx_clip(0, LTOP, SW, LVH); body(ABT, LTOP + 6 - (int)ab_sc, 1); gfx_clip(0, 0, 0, 0); bar(LTOP + 4, LVH - 8, ab_sc, ab_h); header("Tentang & sumber", "Tilawah 1.3.1"); HINTS({IC_UD, "Gulir"}, {IC_BO, "Kembali"}); }
+static void draw_about(void) { gfx_clip(0, LTOP, SW, LVH); body(ABT, LTOP + 6 - (int)ab_sc, 1); gfx_clip(0, 0, 0, 0); bar(LTOP + 4, LVH - 8, ab_sc, ab_h); header("Tentang & sumber", "Tilawah 1.5"); HINTS({IC_UD, "Gulir"}, {IC_BO, "Kembali"}); }
 /* ---- layar baca ---- */
 static const char *MN[7] = {"Tajwid ayat ini", "Putar murotal dari sini", "Ulang tiap ayat", "Simpan penanda", "Lompat ke ayat", "Pengaturan tampilan", "Cari"};
 static void repname(char *b) { if (REPN[sv.rep]) sprintf(b, "%d" CH_TIMES, REPN[sv.rep]); else strcpy(b, "terus"); }
@@ -716,6 +721,7 @@ static void draw_reader(void) {
 static void to_taj(void) { l_taj.sel = 0; l_taj.sc = 0; push(TAJ); }
 static void upd_reader(void) {
     int n = SU[R.s].n;
+    if (down & K_NOTE) { if (bm_find(R.cur) >= 0) say("Ayat ini sudah ditandai"); else toggle_bm(R.cur); dirty = 1; }      /* hanya menambah; hapus dengan segitiga */
     if (R.menu) {
         if (rep & K_DOWN) R.msel = (R.msel + 1) % 7; if (rep & K_UP) R.msel = (R.msel + 6) % 7; if (rep) dirty = 1;
         if (down & K_O) R.menu = 0;
@@ -783,7 +789,7 @@ static void t_tap(int x, int y, int lng) {
         if (y < 40) { res_focus = 0; break; } if (res_focus) { t_row(&l_res, nhit, 42, 44, y); break; }
         if (y < KTOP - 6) { int i = (y - 42) / 44; if (q_wait) { q_wait = 0; search(); } if (y >= 42 && i < nhit) { res_focus = 1; l_res.sel = i; l_res.sc = 0; inj = K_X; } break; }
         { int r = (y - KTOP + 1) / 22, c = (x - 15) / 45; if (x < 15 || r < 0 || r > 3 || c > 9) break; if (r == 3 && c >= 7) c = x < 15 + 7 * 45 + 67 ? 7 : 8; ky = r; kx = c; inj = K_X; } break;
-    case GDET: { const Guide *g = &GU[gd_id]; int t = LTOP + 40 + (g->run != 0xffff ? 46 : 0) - (int)gd_sc; if (g->nex && y >= t && y < t + 72) inj = x < 82 ? K_RIGHT : K_X; break; }
+    case GDET: { const Guide *g = &GU[gd_id]; int t = LTOP + 40 + (g->run != 0xffff ? 54 : 0) - (int)gd_sc; if (g->nex && y >= t && y < t + 72) inj = x < 82 ? K_RIGHT : x < 150 && ex_ada() ? K_S : K_X; break; }
     case SET: { int i = (y - 36) / 26; if (x > 275 || y < 36 || i > 7) break; l_set.sel = i; inj = i < 3 && x > 175 && x < 215 ? K_LEFT : K_RIGHT; break; }
     case READER: { if (y < HDR) { R.hint = R.hint > 0 ? 0 : 600; break; } int i = t_aya(y); if (i < 0) break; int same = i == R.cur; R.cur = i; setlast(); if (lng) { R.menu = 1; R.msel = 0; } else if (same) to_taj(); else if (pl.on && !pl.paused) pl_play(LOC(i)); break; }
     } dirty = 1;
@@ -802,6 +808,7 @@ void app_touch(int on, int x, int y) {
     if (T_.on) { T_.on = 0; if (!T_.drag) { T_.v = 0; t_tap(T_.x0, T_.y0, 0); } else if (T_.drag == 2) T_.v = 0; return; }
     if (T_.v > .4f || T_.v < -.4f) { t_move(T_.v); T_.v *= .94f; } else T_.v = 0;                      /* laju sisa */
 }
+int app_note(void) { return SCR == READER; }
 int app_update(u32 h, int ax, int ay) {
     if (h || abs(ay) > 30) { t_free = 0; T_.v = 0; if (touched) { touched = 0; dirty = 1; } }
     down = h & ~held; rep = down; if (h && h == held) { if (++rept > 20 && rept % 5 == 0) rep = h & (K_UP | K_DOWN | K_LEFT | K_RIGHT | K_L | K_R | K_X | K_S); } else rept = 0;
@@ -809,6 +816,7 @@ int app_update(u32 h, int ax, int ay) {
     held = h; if (inj) { down = rep = inj; inj = 0; } AX = ax; AY_ = abs(ay) > 30 ? ay - (ay > 0 ? 30 : -30) : 0; frame++;
     if (fade) { fade--; dirty = 1; } if (toast_t && !--toast_t) dirty = 1;
     static int svt; if (sv_dirty) { if (++svt > 240) { app_flush(); svt = 0; } } else svt = 0;
+    if (ex_on && (SCR != GDET || !aud_busy())) ex_stop();
     int s = SCR;
     switch (s) {
     case HOME: upd_home(); break;
@@ -820,7 +828,7 @@ int app_update(u32 h, int ax, int ay) {
     case GUIDE: if (listnav(&l_guide, N_GUIDE, 5)) dirty = 1; if (!t_free) ease(&l_guide.sc, clampf(guide_y[l_guide.sel] - LVH / 2 + 20, 0, guide_tot - LVH)); if (down & K_X) open_g(l_guide.sel, 1); if (down & K_O) pop(); break;
     case GDET: { const Guide *g = &GU[gd_id]; float m = maxv(0, gd_h - LVH);
         if (rep & K_DOWN) gd_tg += 60; if (rep & K_UP) gd_tg -= 60; gd_tg += AY_ / 14.f; gd_tg = clampf(gd_tg, 0, m); ease(&gd_sc, gd_tg);
-        if (g->nex) { if (down & K_RIGHT) gd_ex = (gd_ex + 1) % g->nex, dirty = 1; if (down & K_LEFT) gd_ex = (gd_ex + g->nex - 1) % g->nex, dirty = 1; if (down & K_X) open_reader(GE[g->ex + gd_ex].aya, 0, 0); }
+        if (g->nex) { if (down & K_RIGHT) ex_stop(), gd_ex = (gd_ex + 1) % g->nex, dirty = 1; if (down & K_LEFT) ex_stop(), gd_ex = (gd_ex + g->nex - 1) % g->nex, dirty = 1; if (down & (K_S | K_SELECT)) ex_play(); if (down & K_X) ex_stop(), open_reader(GE[g->ex + gd_ex].aya, 0, 0); }
         if (down & K_R) open_g((gd_id + 1) % N_GUIDE, 0); if (down & K_L) open_g((gd_id + N_GUIDE - 1) % N_GUIDE, 0); if (down & K_O) pop(); break; }
     case TAJ: { int n = AY[R.cur + 1].find - AY[R.cur].find; if (listnav(&l_taj, n, 4)) dirty = 1; listscroll(&l_taj, n, 50, LVH); if (down & K_X && n) open_g(guide_of(FI[AY[R.cur].find + l_taj.sel].rule), 1); if (down & (K_O | K_S)) pop(); break; }
     case SET: upd_set(); break;

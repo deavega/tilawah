@@ -28,7 +28,7 @@ void px_clip(int x, int y, int w, int h);                  /* w = 0: seluruh lay
 #define gfx_spr(t, u, v, w, h, x, y, c) px_spr(t, (u) * SCALE, (v) * SCALE, (w) * SCALE, (h) * SCALE, (x) * SCALE, (y) * SCALE, c)
 #define gfx_clip(x, y, w, h) px_clip((x) * SCALE, (y) * SCALE, (w) * SCALE, (h) * SCALE)
 /* tombol */
-enum { K_UP = 1, K_DOWN = 2, K_LEFT = 4, K_RIGHT = 8, K_X = 16, K_O = 32, K_S = 64, K_T = 128, K_L = 256, K_R = 512, K_START = 1024, K_SELECT = 2048 };
+enum { K_UP = 1, K_DOWN = 2, K_LEFT = 4, K_RIGHT = 8, K_X = 16, K_O = 32, K_S = 64, K_T = 128, K_L = 256, K_R = 512, K_START = 1024, K_SELECT = 2048, K_NOTE = 4096 };   /* K_NOTE: tombol not, hanya PSP */
 /* disediakan platform */
 void plat_save(const void *p, int n);
 int plat_load(void *p, int n);
@@ -44,4 +44,5 @@ int app_init(const u8 *data, u32 size);
 void app_touch(int on, int x, int y);                      /* tiap bingkai, sebelum app_update; satuan tata letak */
 int app_update(u32 held, int ax, int ay);                  /* 60x/detik; 1 = gambar ulang */
 void app_draw(void);
+int app_note(void);                                        /* 1 = tombol not sedang dipakai aplikasi */
 void app_flush(void);                                      /* simpan bila ada perubahan */

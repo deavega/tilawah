@@ -59,7 +59,7 @@ int plat_load(void *p, int n) { int r = rd(DIR "save.dat", p, n); return r == n 
 #include "minimp3.h"
 static u32 aoff[300]; static int asur; static volatile int agen, abusy, apause_, apm; static volatile u32 af, at;
 static mp3dec_t dec; static u8 ibuf[16384 + 64]; static s16 pcm[MINIMP3_MAX_SAMPLES_PER_FRAME], obuf[2][1152 * 2] __attribute__((aligned(64)));
-static void apath(char *a, int s) { snprintf(a, 100, DIR "murotal/%03d.mur", s + 1); }
+static void apath(char *a, int s) { if (s < 0) strcpy(a, "app0:contoh.mur"); else snprintf(a, 100, DIR "murotal/%03d.mur", s + 1); }      /* -1: suara contoh tajwid */
 int aud_open(int s, int n) {
     char a[100]; u32 h[2]; apath(a, s); SceUID f = sceIoOpen(a, SCE_O_RDONLY, 0); if (f < 0) return 0;
     static u32 o[300]; int z = (n + 2) * 4, ok = sceIoRead(f, h, 8) == 8 && !memcmp(h, "MUR1", 4) && h[1] == (u32)n && sceIoRead(f, o, z) == z && sceIoLseek32(f, 0, SCE_SEEK_END) == (int)o[n + 1]; sceIoClose(f);
