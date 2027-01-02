@@ -85,11 +85,13 @@ Pastikan tidak bertumpuk menjadi `murotal/murotal/001.mur`. Dengan paket Juz 30,
 | Analog | gulir bebas |
 | □ | tajwid ayat ini |
 | △ | simpan / hapus penanda |
-| ♪ (PSP) | simpan penanda; efek bisu bawaan tombol ini dikembalikan selama layar baca terbuka |
+| ♪ (PSP) | simpan penanda, tekan lagi untuk membatalkan; efek bisu bawaan tombol ini dikembalikan selama layar baca terbuka |
 | X | menu |
 | SELECT | putar / jeda murotal |
 | START | pengaturan |
 | O | kembali / hentikan murotal |
+
+**Penguat suara** 0 sampai +9 dB untuk murotal dan contoh tajwid: X > Penguat suara saat membaca, △ di halaman materi tajwid, atau di Pengaturan. Ada pembatas supaya suara keras tidak pecah.
 
 Di Vita juga bisa disentuh: geser untuk menggulir, ketuk ayat untuk memilih, ketuk lagi untuk tajwid, tahan untuk menu, ketuk judul atas untuk menampilkan tombol.
 

@@ -57,6 +57,7 @@ int plat_load(void *p, int n) { int r = rd(DIR "save.dat", p, n); return r == n 
 #define MINIMP3_NO_SIMD
 #define MINIMP3_IMPLEMENTATION
 #include "minimp3.h"
+#include "kuat.h"
 static u32 aoff[300]; static int asur; static volatile int agen, abusy, apause_, apm; static volatile u32 af, at;
 static mp3dec_t dec; static u8 ibuf[16384 + 64]; static s16 pcm[MINIMP3_MAX_SAMPLES_PER_FRAME], obuf[2][1152 * 2] __attribute__((aligned(64)));
 static void apath(char *a, int s) { if (s < 0) strcpy(a, "app0:contoh.mur"); else snprintf(a, 100, DIR "murotal/%03d.mur", s + 1); }      /* -1: suara contoh tajwid */
@@ -74,7 +75,7 @@ static int athread(SceSize z, void *p) {
     int port = -1, hz = 0, ns = 0, w = 0;
     for (;;) {
         if (!abusy) { sceKernelDelayThread(10000); continue; }
-        int g = agen, s = asur, fill = 0, pos = 0, err = 0; u32 a = af, b = at, r = a; char fn[100]; apath(fn, s); SceUID f = -1; mp3dec_init(&dec);
+        int g = agen, s = asur, fill = 0, pos = 0, err = 0; u32 a = af, b = at, r = a; char fn[100]; apath(fn, s); SceUID f = -1; mp3dec_init(&dec); kuat_awal();
         while (g == agen) {
             if (apause_) { sceKernelDelayThread(10000); continue; }
             if (fill - pos < 4096 && r < b) {
@@ -85,7 +86,7 @@ static int athread(SceSize z, void *p) {
                 err = 0; fill += k; r += k;
             }
             mp3dec_frame_info_t in; int n = mp3dec_decode_frame(&dec, ibuf + pos, fill - pos, pcm, &in); if (!in.frame_bytes) break; pos += in.frame_bytes;
-            apm = (int)((unsigned long long)(r - (fill - pos) - a) * 1000 / (b - a)); if (!n) continue;
+            apm = (int)((unsigned long long)(r - (fill - pos) - a) * 1000 / (b - a)); if (!n) continue; kuat(pcm, n, in.channels);
             if (port < 0 || hz != in.hz || ns != n) {
                 if (port >= 0) { sceAudioOutOutput(port, NULL); sceAudioOutReleasePort(port); }      /* BGM: semua laju 8-48 kHz, termasuk 22050 */
                 port = sceAudioOutOpenPort(SCE_AUDIO_OUT_PORT_TYPE_BGM, n, in.hz, SCE_AUDIO_OUT_MODE_STEREO); if (port < 0) break; hz = in.hz; ns = n;

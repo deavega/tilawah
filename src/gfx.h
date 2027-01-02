@@ -38,6 +38,7 @@ void aud_play(int k);
 void aud_pause(int p);
 void aud_stop(void);
 int aud_busy(void);                                        /* 0 = potongan selesai */
+void aud_vol(int db);                                      /* penguat 0..9 dB */
 int aud_pm(void);                                          /* kemajuan, per seribu */
 /* inti aplikasi */
 int app_init(const u8 *data, u32 size);

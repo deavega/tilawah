@@ -65,6 +65,7 @@ int plat_load(void *p, int n) { int r = rd("save.dat", p, n); return r == n ? r 
 #define MINIMP3_NO_SIMD
 #define MINIMP3_IMPLEMENTATION
 #include "minimp3.h"
+#include "kuat.h"
 static u32 aoff[300]; static int asur; static volatile int agen, abusy, apause, apm; static volatile u32 af, at;
 static mp3dec_t dec; static u8 __attribute__((aligned(64))) ibuf[16384 + 64]; static s16 pcm[MINIMP3_MAX_SAMPLES_PER_FRAME], __attribute__((aligned(64))) obuf[2][1152 * 2];
 static void apath(char *a, int s) { if (s < 0) snprintf(a, 300, "%scontoh.mur", dir); else snprintf(a, 300, "%smurotal/%03d.mur", dir, s + 1); }      /* -1: suara contoh tajwid */
@@ -88,7 +89,7 @@ static int athread(SceSize z, void *p) {
     while (!quit) {
         if (!abusy) { if (hz && sceAudioSRCChRelease() >= 0) hz = 0; sceKernelDelayThread(10000); continue; }
         int g = agen, s = asur, fill = 0, pos = 0, err = 0; u32 a = af, b = at, rd_ = a; char fn[300]; apath(fn, s);
-        SceUID f = -1; mp3dec_init(&dec);
+        SceUID f = -1; mp3dec_init(&dec); kuat_awal();
         while (g == agen && !quit) {
             if (apause) { sceKernelDelayThread(10000); continue; }
             if (fill - pos < 4096 && rd_ < b) {
@@ -99,7 +100,7 @@ static int athread(SceSize z, void *p) {
                 err = 0; fill += k; rd_ += k;
             }
             mp3dec_frame_info_t in; int n = mp3dec_decode_frame(&dec, ibuf + pos, fill - pos, pcm, &in); if (!in.frame_bytes) break; pos += in.frame_bytes;
-            apm = (int)((unsigned long long)(rd_ - (fill - pos) - a) * 1000 / (b - a)); if (!n) continue;
+            apm = (int)((unsigned long long)(rd_ - (fill - pos) - a) * 1000 / (b - a)); if (!n) continue; kuat(pcm, n, in.channels);
             if (hz != in.hz || ns != n) { while (hz && sceAudioSRCChRelease() < 0) sceKernelDelayThread(2000); hz = 0; if (sceAudioSRCChReserve(n, in.hz, 2) < 0) break; hz = in.hz; ns = n; }
             s16 *o = obuf[w]; if (in.channels == 1) for (int i = 0; i < n; i++) o[2 * i] = o[2 * i + 1] = pcm[i]; else memcpy(o, pcm, n * 4);
             sceKernelDcacheWritebackRange(o, n * 4); sceAudioSRCOutputBlocking(PSP_AUDIO_VOLUME_MAX, o); w ^= 1;
